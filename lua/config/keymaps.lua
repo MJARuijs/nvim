@@ -12,6 +12,14 @@
 -- vim.keymap.del("n", "<leader>ft")
 --
 
+-- local function getBufferName(buffer_id)
+--     local buffer_name = vim.api.nvim_buf_get_name(buffer_id)
+--     local endIndex = string.find(buffer_name, "/[^/]*$")
+--     if endIndex == nil then
+--         return nil
+--     end
+--     return string.sub(buffer_name, endIndex + 1)
+-- end
 local util = require("util")
 -- local explorer = require("lua.plugins.snacks-explorer")
 
@@ -24,12 +32,44 @@ vim.keymap.set("n", "<leader>gg", function()
 end, { desc = "Lazygit (cwd)" })
 
 vim.keymap.set("n", "<leader>ft", function()
-    Snacks.terminal()
+    local tabs = vim.api.nvim_list_tabpages()
+    local consoleFound = false
+
+    for _, t in pairs(tabs) do
+        local windows = vim.api.nvim_tabpage_list_wins(t)
+
+        for _, w in pairs(windows) do
+            local windowBuffer = vim.api.nvim_win_get_buf(w)
+            local bufferName = util.getBufferName(windowBuffer)
+
+            if bufferName ~= nil and bufferName == "bash" then
+                consoleFound = true
+                if t == vim.api.nvim_get_current_tabpage() then
+                    Snacks.terminal()
+                    return
+                else
+                    Snacks.terminal()
+                    Snacks.terminal()
+                    return
+                end
+            end
+        end
+    end
+
+    if consoleFound == false then
+        Snacks.terminal()
+    end
 end, { desc = "Terminal (cwd)" })
 
-vim.keymap.set("n", "<leader>mc", function()
+vim.keymap.set("n", "<leader>mcc", function()
     Snacks.terminal("mvn clean compile")
 end, { desc = "mvn clean compile" })
+
+vim.keymap.set("n", "<leader>mcj", function()
+    -- Snacks.terminal("mvn clean compile")
+    vim.cmd.call("nvim_input(':!mvn clean compile<CR>')")
+    vim.cmd.call("nvim_input(':JavaBuildBuildWorkspace<CR>')")
+end, { desc = "mvn clean compile JavaBuildWorkspace" })
 
 vim.keymap.set("n", "<leader>mp", function()
     Snacks.terminal("mvn clean package")

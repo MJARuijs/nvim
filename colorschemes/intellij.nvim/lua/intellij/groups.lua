@@ -383,6 +383,9 @@ local function reloadTheme()
         GitSignsChange = { fg = matugen_colors.mOnPrimary },
 
         WinSeparator = { fg = matugen_colors.mOnSecondary },
+
+        SnacksProfilesBadgeInfo = { bg = matugen_colors.mSurface },
+        SignColumn = { bg = matugen_colors.mSurface },
     }
     return result
 end

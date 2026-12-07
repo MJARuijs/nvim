@@ -14,7 +14,7 @@ return {
                 --     expandtab = true,
                 -- },
                 {
-                    filetypes = { "javascript", "html", "htmlangular", "typescript", "typescriptreact", "json", "jsx", "css", "scss", "xml", "yml", "yaml" },
+                    filetypes = { "javascript", "html", "htmlangular", "typescript", "typescriptreact", "json", "jsx", "css", "scss", "yml", "yaml" },
                     config = {
                         tabwidth = 2,
                         shiftwidth = 2,

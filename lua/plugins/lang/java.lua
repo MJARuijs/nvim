@@ -1,3 +1,12 @@
+local function getBufferName(buffer_id)
+    local buffer_name = vim.api.nvim_buf_get_name(buffer_id)
+    local endIndex = string.find(buffer_name, "/[^/]*$")
+    if endIndex == nil then
+        return nil
+    end
+    return string.sub(buffer_name, endIndex + 1)
+end
+
 return {
     "nvim-java/nvim-java",
     config = function()
@@ -7,6 +16,36 @@ return {
             },
         })
         vim.lsp.enable("jdtls")
+
+        vim.keymap.set("n", "<leader>jl", function()
+            local tabs = vim.api.nvim_list_tabpages()
+            local consoleFound = false
+
+            for _, t in pairs(tabs) do
+                local windows = vim.api.nvim_tabpage_list_wins(t)
+
+                for _, w in pairs(windows) do
+                    local windowBuffer = vim.api.nvim_win_get_buf(w)
+                    local bufferName = getBufferName(windowBuffer)
+
+                    if bufferName ~= nil and bufferName == "java-console" then
+                        consoleFound = true
+                        if t == vim.api.nvim_get_current_tabpage() then
+                            vim.cmd([[JavaRunnerToggleLogs]])
+                            return
+                        else
+                            vim.cmd([[JavaRunnerToggleLogs]])
+                            vim.cmd([[JavaRunnerToggleLogs]])
+                            return
+                        end
+                    end
+                end
+            end
+
+            if consoleFound == false then
+                vim.cmd([[JavaRunnerToggleLogs]])
+            end
+        end, { desc = "Run program" })
 
         vim.keymap.set("n", "<leader>jr", function()
             vim.cmd([[JavaRunnerRunMain]])
@@ -20,10 +59,6 @@ return {
         vim.keymap.set("n", "<leader>jq", function()
             vim.cmd([[JavaRunnerStopMain]])
         end, { desc = "Stop program" })
-
-        vim.keymap.set("n", "<leader>jl", function()
-            vim.cmd([[JavaRunnerToggleLogs]])
-        end, { desc = "Toggle logs" })
 
         vim.keymap.set("n", "<leader>jp", function()
             vim.cmd([[JavaProfile]])
