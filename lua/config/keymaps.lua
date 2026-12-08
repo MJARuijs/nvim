@@ -11,17 +11,55 @@
 -- vim.api.nvim_set_keymap("n", "<A-q>", "<cmd><leader>bd<CR>", { noremap = true, silent = true })
 -- vim.keymap.del("n", "<leader>ft")
 --
-
--- local function getBufferName(buffer_id)
---     local buffer_name = vim.api.nvim_buf_get_name(buffer_id)
---     local endIndex = string.find(buffer_name, "/[^/]*$")
---     if endIndex == nil then
---         return nil
---     end
---     return string.sub(buffer_name, endIndex + 1)
--- end
 local util = require("util")
+
+local lock_terminal = false
 -- local explorer = require("lua.plugins.snacks-explorer")
+
+local function reopenTerminal(closeIfAlreadyOpen)
+    local tabs = vim.api.nvim_list_tabpages()
+    for _, t in pairs(tabs) do
+        local windows = vim.api.nvim_tabpage_list_wins(t)
+
+        for _, w in pairs(windows) do
+            local windowBuffer = vim.api.nvim_win_get_buf(w)
+            local bufferName = util.getBufferName(windowBuffer)
+
+            if bufferName ~= nil and bufferName == "bash" then
+                if t == vim.api.nvim_get_current_tabpage() then
+                    if closeIfAlreadyOpen then
+                        lock_terminal = false
+                        Snacks.terminal()
+                    end
+                    return true
+                else
+                    local consoleHeight = vim.api.nvim_win_get_height(w)
+                    Snacks.terminal()
+                    Snacks.terminal()
+                    vim.cmd.call("nvim_input('<C-k>')")
+                    for _, newWindow in pairs(vim.api.nvim_list_wins()) do
+                        local newWindowBuffer = vim.api.nvim_win_get_buf(newWindow)
+                        local newBufferName = util.getBufferName(newWindowBuffer)
+                        if newBufferName ~= nil and newBufferName == "bash" then
+                            vim.api.nvim_win_set_height(newWindow, consoleHeight)
+                        end
+                    end
+                    return true
+                end
+            end
+        end
+    end
+
+    return false
+end
+
+vim.api.nvim_create_autocmd("TabEnter", {
+    callback = function()
+        if lock_terminal then
+            reopenTerminal(false)
+        end
+    end,
+})
 
 vim.keymap.set("n", "<leader>gG", function()
     Snacks.lazygit({ cwd = LazyVim.root.git() })
@@ -32,34 +70,19 @@ vim.keymap.set("n", "<leader>gg", function()
 end, { desc = "Lazygit (cwd)" })
 
 vim.keymap.set("n", "<leader>ft", function()
-    local tabs = vim.api.nvim_list_tabpages()
-    local consoleFound = false
-
-    for _, t in pairs(tabs) do
-        local windows = vim.api.nvim_tabpage_list_wins(t)
-
-        for _, w in pairs(windows) do
-            local windowBuffer = vim.api.nvim_win_get_buf(w)
-            local bufferName = util.getBufferName(windowBuffer)
-
-            if bufferName ~= nil and bufferName == "bash" then
-                consoleFound = true
-                if t == vim.api.nvim_get_current_tabpage() then
-                    Snacks.terminal()
-                    return
-                else
-                    Snacks.terminal()
-                    Snacks.terminal()
-                    return
-                end
-            end
-        end
-    end
-
-    if consoleFound == false then
+    local terminalFound = reopenTerminal(true)
+    if not terminalFound then
         Snacks.terminal()
     end
-end, { desc = "Terminal (cwd)" })
+end, { desc = "Terminal" })
+
+vim.keymap.set("n", "<leader>fT", function()
+    lock_terminal = not lock_terminal
+    local terminalFound = reopenTerminal(false)
+    if not terminalFound then
+        Snacks.terminal()
+    end
+end, { desc = "Lock Terminal" })
 
 vim.keymap.set("n", "<leader>mcc", function()
     Snacks.terminal("mvn clean compile")
@@ -78,10 +101,6 @@ end, { desc = "mvn clean package" })
 vim.keymap.set("n", "<leader>mi", function()
     Snacks.terminal("mvn clean install")
 end, { desc = "mvn clean install" })
-
-vim.keymap.set("n", "<leader>fT", function()
-    Snacks.terminal(nil, { cwd = LazyVim.root() })
-end, { desc = "Terminal (Root Dir)" })
 
 vim.keymap.set({ "n", "t" }, "<c-/>", function()
     Snacks.terminal()
@@ -110,16 +129,21 @@ vim.keymap.set("n", "[m", "^[m^zz", { desc = "Jump to previous method" })
 vim.keymap.set("n", "{M", "^[M^zz", { desc = "Jump to end of previous method" })
 vim.api.nvim_set_keymap("n", "}C", "]C", { desc = "Jump to end of class" })
 
-vim.api.nvim_set_keymap("n", "<A-h>", "<cmd>tabprevious<CR>", { noremap = true, silent = true })
-vim.api.nvim_set_keymap("n", "<A-l>", "<cmd>tabnext<CR>", { noremap = true, silent = true })
+vim.keymap.set({ "n", "t" }, "<A-h>", "<cmd>tabprevious<CR>")
+vim.keymap.set({ "n", "t" }, "<A-l>", "<cmd>tabnext<CR>")
 -- vim.api.nvim_set_keymap("n", "<A-j>", "<cmd>horizontal resize -1<CR>", { noremap = true, silent = true })
 -- vim.api.nvim_set_keymap("n", "<A-k>", "<cmd>horizontal resize +1<CR>", { noremap = true, silent = true })
 -- vim.api.nvim_set_keymap("n", "<A-l>", "<cmd>vertical resize +1<CR>", { noremap = true, silent = true })
 
-vim.api.nvim_set_keymap("n", "<A-C-h>", "<cmd>vertical resize -3<CR>", { noremap = true, silent = true })
-vim.api.nvim_set_keymap("n", "<A-C-j>", "<cmd>horizontal resize -3<CR>", { noremap = true, silent = true })
-vim.api.nvim_set_keymap("n", "<A-C-k>", "<cmd>horizontal resize +3<CR>", { noremap = true, silent = true })
-vim.api.nvim_set_keymap("n", "<A-C-l>", "<cmd>vertical resize +3<CR>", { noremap = true, silent = true })
+vim.keymap.set({ "n", "t" }, "<A-C-h>", "<cmd>vertical resize -3<CR>")
+vim.keymap.set({ "n", "t" }, "<A-C-j>", "<cmd>horizontal resize -3<CR>")
+vim.keymap.set({ "n", "t" }, "<A-C-k>", "<cmd>horizontal resize +3<CR>")
+vim.keymap.set({ "n", "t" }, "<A-C-l>", "<cmd>vertical resize +3<CR>")
+
+-- vim.api.nvim_set_keymap("n", "<A-C-h>", "<cmd>vertical resize -3<CR>", { noremap = true, silent = true })
+-- vim.api.nvim_set_keymap("n", "<A-C-j>", "<cmd>horizontal resize -3<CR>", { noremap = true, silent = true })
+-- vim.api.nvim_set_keymap("n", "<A-C-k>", "<cmd>horizontal resize +3<CR>", { noremap = true, silent = true })
+-- vim.api.nvim_set_keymap("n", "<A-C-l>", "<cmd>vertical resize +3<CR>", { noremap = true, silent = true })
 
 vim.api.nvim_set_keymap("i", "<C-p>", "<ESC>pa", {})
 vim.api.nvim_set_keymap("n", "<C-o>", "i<CR><ESC>O", {})
