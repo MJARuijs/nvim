@@ -40,7 +40,7 @@ local function reopenConsole(closeIfAlreadyOpen)
 end
 
 return {
-    "nvim-java/nvim-java",
+    "MJARuijs/nvim-java",
     config = function()
         require("java").setup({
             java_debug_adapter = {
@@ -59,6 +59,10 @@ return {
 
         vim.keymap.set("n", "<leader>jc", function()
             vim.cmd([[JavaClearLogger]])
+        end)
+
+        vim.keymap.set("n", "<leader>jb", function()
+            vim.cmd([[JavaBuildBuildWorkspace]])
         end)
 
         vim.keymap.set("n", "<leader>jC", function()

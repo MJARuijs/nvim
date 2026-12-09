@@ -1,4 +1,4 @@
--- Options are automatically loaded before lazy.nvim startup
+-- Options are automatically loaded before lazy.nvim startupopt
 -- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
 -- Add any additional options here
 local opt = vim.opt
@@ -41,6 +41,9 @@ opt.foldtext = ""
 opt.list = true -- Show some invisible charactors (tabs, spaces, etc)
 
 opt.pumblend = 0
+
+-- opt.statuscolumn = ""
+opt.signcolumn = "auto:2"
 
 opt.undofile = true
 opt.undolevels = 10000

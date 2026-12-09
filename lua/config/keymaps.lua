@@ -16,6 +16,11 @@ local util = require("util")
 local lock_terminal = false
 -- local explorer = require("lua.plugins.snacks-explorer")
 
+vim.keymap.set("n", "<leader>jc", function()
+    vim.cmd([[CoverageLoad]])
+    vim.cmd([[CoverageShow]])
+end)
+
 local function reopenTerminal(closeIfAlreadyOpen)
     local tabs = vim.api.nvim_list_tabpages()
     for _, t in pairs(tabs) do
@@ -290,6 +295,14 @@ end, { desc = "Run kotlin project" })
 vim.keymap.set("n", "<leader>zz", function()
     require("window-layout-manager").printState()
 end, { desc = "Print window layout states" })
+
+vim.keymap.set("n", "<leader>zm", function()
+    for k, v in ipairs(vim.fn.glob("~/.config/nvim/**/*.lua", false, true)) do
+        if v ~= "/home/marc/.config/nvim/lua/config/lazy.lua" then
+            dofile(v)
+        end
+    end
+end)
 
 -----------------------------------------------------------------------------------------------------
 -----------------------------------------------NEOVIDE-----------------------------------------------

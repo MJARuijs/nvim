@@ -386,6 +386,12 @@ local function reloadTheme()
 
         SnacksProfilesBadgeInfo = { bg = matugen_colors.mSurface },
         SignColumn = { bg = matugen_colors.mSurface },
+        CoverageCovered = { fg = "#00FF00" },
+        CoveragePartial = { fg = "#FFFF00" },
+        CoverageUncovered = { fg = "#FF2255" },
+        BlanketCovered = { fg = "#00FF00" },
+        BlanketPartial = { fg = "#FFFF00" },
+        BlanketUncovered = { fg = "#FF2255" },
     }
     return result
 end
