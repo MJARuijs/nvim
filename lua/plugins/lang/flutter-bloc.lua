@@ -1,1 +1,1 @@
-return { "RobertPietraru/bloc.nvim" }
+return { "RobertPietraru/bloc.nvim", enabled = false }

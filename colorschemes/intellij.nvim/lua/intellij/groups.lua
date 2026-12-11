@@ -350,6 +350,10 @@ local function reloadTheme()
 
         TroubleNormal = { link = "Normal" },
 
+        ["@markup.raw.markdown_inline"] = { bg = matugen_colors.mOnSecondary },
+        ["@markup.heading.1.markdown"] = { bg = matugen_colors.mOnSecondary },
+        RenderMarkdownCode = { bg = matugen_colors.mOnSecondary },
+
         TodoSignFIX = { bg = matugen_colors.mSurface },
         TodoSignNOTE = { bg = matugen_colors.mSurface },
         TodoSignWARN = { bg = matugen_colors.mSurface },
