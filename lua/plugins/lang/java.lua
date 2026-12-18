@@ -101,20 +101,20 @@ return {
             vim.cmd([[JavaProfile]])
         end, { desc = "Open profile UI" })
 
-        vim.keymap.set("n", "<leader>jta", function()
-            vim.cmd([[JavaTestRunAllTests]])
-        end, { desc = "Run all Test Files" })
+        -- vim.keymap.set("n", "<leader>jta", function()
+        --     vim.cmd([[JavaTestRunAllTests]])
+        -- end, { desc = "Run all Test Files" })
 
-        vim.keymap.set("n", "<leader>jtc", function()
-            vim.cmd([[JavaTestRunCurrentClass]])
-        end, { desc = "Run all tests in current class" })
+        -- vim.keymap.set("n", "<leader>jtc", function()
+        --     vim.cmd([[JavaTestRunCurrentClass]])
+        -- end, { desc = "Run all tests in current class" })
 
         vim.keymap.set("n", "<leader>jtm", function()
             vim.cmd([[JavaTestRunCurrentMethod]])
         end, { desc = "Run current test method" })
 
         -- vim.keymap.set("n", "<leader>jt", "<cmd>JavaTestRunCurrentClass<CR><C-w>j", { desc = "Run Current Test File" })
-        vim.keymap.set("n", "<leader>jT", "<cmd>JavaTestViewLastReport<CR>", { desc = "View Test Result" })
+        -- vim.keymap.set("n", "<leader>jT", "<cmd>JavaTestViewLastReport<CR>", { desc = "View Test Result" })
         -- vim.api.nvim_set_keymap("n", "<leader>jr", "<leader>ft sh run.sh<CR>", {})
         -- vim.keymap.set("n", "<leader>jr", function()
         --   local terminal = require("snacks").terminal
